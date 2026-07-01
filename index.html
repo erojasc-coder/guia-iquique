@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Norte Grande — Guía de Viaje · Iquique</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sand:#F5E6D0;--sandl:#FBF3E8;--terra:#C4501A;--teral:#F0815A;--dk:#1C1A17;--txt:#2C2A26;--mu:#6B6560;--bdr:#E0D5C5;--wh:#fff;--dm:#1A7A5E;--dml:#D4F0E4;--d2:#A0820A;--d2l:#FDF2CC;--d3:#1B4F72;--d3l:#D6EAF8;--d4:#8B2010;--d4l:#FDDDD7;--sh:0 4px 20px rgba(0,0,0,.10);--shl:0 8px 40px rgba(0,0,0,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;color:var(--txt);background:var(--wh);line-height:1.6;font-size:15px}
+h1,h2,h3{font-family:'Playfair Display',serif;line-height:1.25}
+a{color:var(--terra)}
+a:hover{text-decoration:underline}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:1000;background:var(--dk);border-bottom:2px solid var(--terra);display:flex;align-items:center;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nbrand{padding:.7rem 1.2rem;font-family:'Playfair Display',serif;font-size:.95rem;color:var(--sand);white-space:nowrap;border-right:1px solid rgba(255,255,255,.15);flex-shrink:0}
+.nlinks{display:flex;flex:1}
+.nlink{padding:.7rem 1rem;color:rgba(255,255,255,.68);font-size:.72rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;white-space:nowrap;border-right:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:5px;transition:background .2s,color .2s;min-height:44px}
+.nlink:hover,.nlink.act{background:var(--terra);color:#fff;text-decoration:none}
+.ndot{width:7px;height:7px;border-radius:50%}
+.nprint{padding:.7rem 1rem;color:rgba(255,255,255,.55);font-size:.72rem;font-weight:500;text-transform:uppercase;cursor:pointer;background:none;border:none;border-left:1px solid rgba(255,255,255,.15);white-space:nowrap;margin-left:auto;flex-shrink:0;min-height:44px;-webkit-tap-highlight-color:transparent}
+.nprint:hover{color:var(--sand)}
+
+/* HERO */
+.hero{min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;padding:3rem 2rem 2.5rem;position:relative;overflow:hidden;background:#0D1E2C}
+.hbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.45;transition:opacity .5s}
+.hgrd{position:absolute;inset:0;background:linear-gradient(to top,rgba(13,30,44,.95) 0%,rgba(13,30,44,.25) 100%)}
+.hc{position:relative;z-index:2;max-width:1100px;margin:0 auto;width:100%}
+.hsup{font-size:.68rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--teral);margin-bottom:.7rem}
+.hero h1{font-size:clamp(2.2rem,5vw,3.8rem);color:#fff;font-weight:700;margin-bottom:1rem;line-height:1.1}
+.hero h1 span{color:var(--teral)}
+.hchips{display:flex;gap:.55rem;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:.32rem .85rem;font-size:.76rem;color:rgba(255,255,255,.85)}
+
+/* SUMMARY BAR */
+.summ{background:var(--dk);padding:.9rem 2rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.summi{max-width:1100px;margin:0 auto;display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap}
+.sl{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.42);margin-bottom:.12rem}
+.sv{font-size:.88rem;font-weight:500;color:#fff}
+.sd{width:1px;height:30px;background:rgba(255,255,255,.15)}
+.hb{margin-left:auto;text-align:right}
+.hn{font-size:.8rem;color:rgba(255,255,255,.82);font-weight:500}
+.hp{font-size:.68rem;color:rgba(255,255,255,.42);margin-top:.12rem}
+
+/* DAY SECTION */
+.day{padding:3rem 2rem;border-bottom:3px solid var(--bdr)}
+.day:nth-child(even){background:var(--sandl)}
+.di{max-width:1100px;margin:0 auto}
+.dhd{display:flex;align-items:flex-start;gap:.9rem;margin-bottom:1.4rem;flex-wrap:wrap}
+.dbg{border-radius:6px;padding:.38rem .95rem;font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;flex-shrink:0;margin-top:.2rem}
+.dtb{flex:1}
+.dtitle{font-size:clamp(1.35rem,3vw,2rem);color:var(--dk);margin-bottom:.38rem}
+.dsts{display:flex;gap:.45rem;flex-wrap:wrap}
+.dst{background:var(--wh);border:1px solid var(--bdr);border-radius:999px;padding:.22rem .7rem;font-size:.7rem;color:var(--mu)}
+.dm .dbg{background:var(--dml);color:var(--dm)} .dm .dst{border-color:var(--dm);color:var(--dm)}
+.d2 .dbg{background:var(--d2l);color:var(--d2)} .d2 .dst{border-color:var(--d2);color:var(--d2)}
+.d3 .dbg{background:var(--d3l);color:var(--d3)} .d3 .dst{border-color:var(--d3);color:var(--d3)}
+.d4 .dbg{background:var(--d4l);color:var(--d4)} .d4 .dst{border-color:var(--d4);color:var(--d4)}
+
+/* ROUTE BAR */
+.rt{background:var(--wh);border:1px solid var(--bdr);border-radius:10px;padding:.65rem 1.1rem;font-size:.76rem;color:var(--mu);display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-bottom:1.7rem;box-shadow:var(--sh)}
+.rtseg{display:flex;align-items:center;gap:.32rem}
+.rtn{font-weight:600;color:var(--txt)}
+.rtkm{background:var(--sand);color:var(--mu);padding:.08rem .42rem;border-radius:999px;font-size:.66rem;font-weight:500}
+.rtar{color:var(--bdr)}
+.rttot{margin-left:auto;font-weight:600;color:var(--terra)}
+
+/* MAP */
+.mapw{border-radius:14px;overflow:hidden;box-shadow:var(--shl);margin-bottom:2rem;height:360px}
+
+/* PLACE CARDS */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem;margin-bottom:1.75rem}
+.pgrid.one{grid-template-columns:1fr}
+.pcard{background:var(--wh);border-radius:14px;overflow:hidden;box-shadow:var(--sh);border:1px solid var(--bdr);transition:box-shadow .2s}
+.pcard:hover{box-shadow:var(--shl)}
+
+/* IMAGE WRAPPER */
+.pimg{position:relative;overflow:hidden;background:#C8B896}
+.pimg-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:.75rem;color:rgba(255,255,255,.65)}
+.pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s,opacity .4s;opacity:0}
+.pimg img.loaded{opacity:1}
+.pcard:hover .pimg img{transform:scale(1.04)}
+.pnum{position:absolute;top:.65rem;left:.65rem;width:28px;height:28px;border-radius:50%;background:var(--terra);color:#fff;font-size:.78rem;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:3}
+
+/* CARD BODY */
+.pbody{padding:.95rem 1.15rem}
+.pname{font-size:.98rem;font-weight:600;color:var(--dk);margin-bottom:.5rem;font-family:'Playfair Display',serif;line-height:1.3}
+.bgs{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.65rem}
+.b{padding:.16rem .52rem;border-radius:999px;font-size:.66rem;font-weight:500}
+.bg{background:#FEF9E7;color:#8B6914;border:1px solid #F9E79F}
+.bt{background:#EBF5FB;color:#1B4F72;border:1px solid #AED6F1}
+.ba{background:#EAF2EA;color:#1A5C1A;border:1px solid #A9D6A9}
+.bah{background:#FDECEA;color:#7B2020;border:1px solid #E8A0A0}
+.bh{background:var(--sandl);color:var(--mu);border:1px solid var(--bdr)}
+.bc{background:#FDECEA;color:#922B21;border:1px solid #E8A0A0}
+.bf{background:#EAF2EA;color:#1A5C1A;border:1px solid #A9D6A9}
+.bd{background:var(--sandl);color:var(--mu);border:1px solid #D8CEB8}
+.pdesc{font-size:.79rem;color:var(--mu);margin-bottom:.82rem;line-height:1.65}
+.pinfo{border-top:1px solid var(--bdr);padding-top:.65rem;display:flex;flex-direction:column;gap:.28rem}
+.pcon{font-size:.73rem;color:var(--mu);display:flex;align-items:center;gap:.38rem}
+.pcon a{color:var(--terra)}
+.ebtn{background:none;border:none;padding:.5rem 0;font-size:.7rem;font-weight:500;color:var(--terra);cursor:pointer;display:block;margin-top:.2rem;min-height:36px;text-align:left;-webkit-tap-highlight-color:transparent;width:100%}
+.extra{display:none;margin-top:.65rem;border-top:1px solid var(--bdr);padding-top:.65rem}
+.extra.on{display:block}
+.elbl{font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:.22rem}
+.etxt{font-size:.78rem;color:var(--txt);line-height:1.65;margin-bottom:.55rem}
+.warn{font-size:.73rem;padding:.42rem .72rem;border-radius:6px;display:flex;align-items:flex-start;gap:.38rem;margin-top:.55rem}
+.wd{background:#FDECEA;color:#922B21}
+.wi{background:#EBF5FB;color:#1A5276}
+.wo{background:#EAF2EA;color:#186A18}
+.wn{background:#FEF9E7;color:#7D6608}
+
+/* LUNCH */
+.lb{background:var(--wh);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;box-shadow:var(--sh);margin-bottom:1.75rem}
+.lhd{padding:.65rem 1.1rem;background:var(--sandl);border-bottom:1px solid var(--bdr);font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.lr{display:grid;grid-template-columns:148px 1fr 58px;border-bottom:1px solid var(--bdr)}
+.lr:last-child{border-bottom:none}
+.lc{padding:.65rem .88rem;border-right:1px solid var(--bdr);font-size:.76rem}
+.lc:last-child{border-right:none;display:flex;align-items:center;justify-content:center}
+.lrn{font-weight:600;margin-bottom:.1rem}
+.lrl{font-size:.68rem;color:var(--mu)}
+
+/* GASTRO */
+#gastro{padding:3rem 2rem;background:var(--dk)}
+.gi{max-width:1100px;margin:0 auto}
+.gt{font-size:clamp(1.35rem,3vw,2rem);color:var(--sand);margin-bottom:.38rem}
+.gs{font-size:.82rem;color:rgba(255,255,255,.42);margin-bottom:1.75rem}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:1.1rem}
+.dc{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:1.15rem}
+.dc:hover{background:rgba(255,255,255,.11)}
+.dcn{font-size:.95rem;font-weight:600;color:var(--sand);margin-bottom:.22rem;font-family:'Playfair Display',serif}
+.dca{font-size:.7rem;color:rgba(255,255,255,.38);margin-bottom:.65rem}
+.dcd{font-size:.78rem;color:rgba(255,255,255,.7);line-height:1.6;margin-bottom:.65rem}
+.dcf{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.1);padding-top:.52rem}
+.dcr{font-size:.76rem;font-weight:600;color:#F0C040}
+.dcp{font-size:.7rem;color:rgba(255,255,255,.42)}
+
+/* TIPS */
+#tips{padding:3rem 2rem;background:var(--sandl);border-top:1px solid var(--bdr)}
+.tinner{max-width:1100px;margin:0 auto}
+.ttl{font-size:clamp(1.35rem,3vw,2rem);color:var(--dk);margin-bottom:1.6rem}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem}
+.tc{background:var(--wh);border:1px solid var(--bdr);border-radius:12px;padding:1.1rem;box-shadow:var(--sh)}
+.tc.td{border-top:3px solid var(--terra)}
+.tc.ti{border-top:3px solid var(--d3)}
+.tc.to{border-top:3px solid var(--dm)}
+.tc.tn{border-top:3px solid var(--d2)}
+.tt2{font-size:.82rem;font-weight:600;color:var(--dk);margin-bottom:.45rem}
+.tb{font-size:.75rem;color:var(--mu);line-height:1.7}
+.tb strong{color:var(--txt)}
+.tagc{background:#FDECEA;color:#7B1A1A;font-size:.65rem;padding:.08rem .42rem;border-radius:4px;font-weight:600}
+.tago{background:#EAF2EA;color:#186A18;font-size:.65rem;padding:.08rem .42rem;border-radius:4px;font-weight:600}
+footer{background:var(--dk);padding:1.6rem 2rem;text-align:center;color:rgba(255,255,255,.32);font-size:.72rem;border-top:2px solid var(--terra)}
+footer strong{color:var(--sand)}
+/* ── PRINT ────────────────────────────────────────────────── */
+@media print{.nav,.nprint{display:none!important}.mapw{height:220px!important}.pimg{height:140px!important}}
+
+/* ── TABLET  ≤768px ───────────────────────────────────────── */
+@media(max-width:768px){
+  .pgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  .dg{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .tg{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+}
+
+/* ── MOBILE LARGE  ≤600px ─────────────────────────────────── */
+@media(max-width:600px){
+  /* Layout */
+  .pgrid,.dg,.tg{grid-template-columns:1fr}
+  .pgrid.one{grid-template-columns:1fr}
+  .day,#gastro,#tips{padding:1.75rem 1rem}
+  .di,.gi,.tinner{padding:0}
+
+  /* Hero */
+  .hero{min-height:260px;padding:1.75rem 1rem 1.75rem}
+  .hero h1{font-size:1.9rem}
+  .hchips{gap:.4rem}
+  .chip{font-size:.7rem;padding:.28rem .7rem}
+
+  /* Summary bar */
+  .summ{padding:.75rem 1rem}
+  .summi{gap:.9rem}
+  .sd{display:none}
+  .hb{margin-left:0;text-align:left;width:100%}
+
+  /* Nav */
+  .nbrand{padding:.6rem 1rem;font-size:.85rem}
+  .nlink{padding:.6rem .8rem;font-size:.68rem}
+  .nprint{padding:.6rem .8rem;font-size:.68rem}
+
+  /* Day header */
+  .dhd{gap:.6rem}
+  .dtitle{font-size:1.25rem}
+  .dsts{gap:.35rem}
+  .dst{font-size:.66rem;padding:.18rem .6rem}
+
+  /* Route bar: scroll horizontally on small screens */
+  .rt{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:.35rem;padding:.55rem .85rem}
+  .rt::-webkit-scrollbar{display:none}
+  .rtseg{flex-shrink:0}
+  .rttot{flex-shrink:0}
+  .rtar{flex-shrink:0}
+
+  /* Map */
+  .mapw{height:260px;border-radius:10px}
+
+  /* Place card image */
+  .pimg{height:170px!important}
+
+  /* Card body */
+  .pbody{padding:.82rem 1rem}
+  .pname{font-size:.92rem}
+  .bgs{gap:.25rem}
+  .b{font-size:.63rem;padding:.14rem .46rem}
+  .pdesc{font-size:.76rem}
+  .pcon{font-size:.7rem}
+  .ebtn{font-size:.68rem}
+
+  /* Lunch table: stack to 2 rows on mobile */
+  .lb{border-radius:10px}
+  .lhd{font-size:.64rem;padding:.55rem .9rem}
+  .lr{
+    display:grid;
+    grid-template-columns:1fr auto;
+    grid-template-rows:auto auto;
+    border-bottom:1px solid var(--bdr)
+  }
+  .lr .lc:nth-child(1){
+    grid-column:1/2;grid-row:1/2;
+    padding:.6rem .8rem .25rem;
+    border-right:none;border-bottom:none
+  }
+  .lr .lc:nth-child(2){
+    grid-column:1/3;grid-row:2/3;
+    padding:.0rem .8rem .6rem;
+    border-right:none;font-size:.74rem
+  }
+  .lr .lc:nth-child(3){
+    grid-column:2/3;grid-row:1/2;
+    padding:.6rem .8rem .25rem;
+    border-right:none;border-left:none;
+    justify-content:flex-end;align-items:flex-start
+  }
+
+  /* Dinner cards */
+  .dcn{font-size:.88rem}
+  .dcd{font-size:.75rem}
+
+  /* Tips */
+  .tt2{font-size:.78rem}
+  .tb{font-size:.72rem}
+}
+
+/* ── iPHONE 13 EXACT  390px ───────────────────────────────── */
+@media(max-width:390px){
+  body{font-size:14px}
+  .hero h1{font-size:1.75rem}
+  .hsup{font-size:.62rem}
+  .dtitle{font-size:1.15rem}
+  .mapw{height:240px}
+  .pimg{height:155px!important}
+  .pbody{padding:.75rem .9rem}
+  .bgs{gap:.2rem}
+  .b{font-size:.6rem;padding:.12rem .4rem}
+  .pdesc{font-size:.73rem}
+  .warn{font-size:.7rem}
+  /* Summary: 2 columns */
+  .summi{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .9rem}
+  .hb{grid-column:1/3}
+  /* Gastro section title */
+  .gt{font-size:1.25rem}
+  .ttl{font-size:1.25rem}
+  /* Reduce vertical padding */
+  .day,#gastro,#tips{padding:1.4rem .85rem}
+  /* Lunch name column narrower */
+  .lr .lc:nth-child(1) .lrn{font-size:.75rem}
+  .lr .lc:nth-child(1) .lrl{font-size:.64rem}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nbrand">Norte Grande · Iquique</div>
+  <div class="nlinks">
+    <a href="#dm" class="nlink"><span class="ndot" style="background:#1A7A5E"></span>Medio día</a>
+    <a href="#d2" class="nlink"><span class="ndot" style="background:#A0820A"></span>Día 2</a>
+    <a href="#d3" class="nlink"><span class="ndot" style="background:#1B4F72"></span>Día 3</a>
+    <a href="#d4" class="nlink"><span class="ndot" style="background:#8B2010"></span>Día 4</a>
+    <a href="#gastro" class="nlink">Gastronomía</a>
+    <a href="#tips" class="nlink">Consejos</a>
+  </div>
+  <button class="nprint" onclick="window.print()">🖨 Imprimir</button>
+</nav>
+
+<header class="hero">
+  <div class="hbg" id="hero-bg"></div>
+  <div class="hgrd"></div>
+  <div class="hc">
+    <p class="hsup">Guía de viaje · Región de Tarapacá · Chile</p>
+    <h1>Norte Grande<br><span>Iquique &amp; Altiplano</span></h1>
+    <div class="hchips">
+      <div class="chip">📅 3.5 días efectivos</div>
+      <div class="chip">🚙 4×4 recomendado</div>
+      <div class="chip">📍 11 destinos</div>
+      <div class="chip">🗺 ~1.100 km totales</div>
+      <div class="chip">⛰ máx 3.800 msnm</div>
+    </div>
+  </div>
+</header>
+
+<div class="summ"><div class="summi">
+  <div><div class="sl">Base</div><div class="sv">Hilton Garden Inn Iquique</div></div>
+  <div class="sd"></div>
+  <div><div class="sl">Salida diaria</div><div class="sv">10:00 AM</div></div>
+  <div class="sd"></div>
+  <div><div class="sl">Regreso</div><div class="sv">Al hotel cada noche</div></div>
+  <div class="sd"></div>
+  <div><div class="sl">Patrimonio</div><div class="sv">UNESCO Humberstone &amp; Santa Laura</div></div>
+  <div class="hb"><div class="hn">Hilton Garden Inn · Av. Arturo Prat 1660</div><div class="hp">+56 57 246 5200 · hilton.com</div></div>
+</div></div>
+
+
+<section class="day dm" id="dm"><div class="di">
+  <div class="dhd">
+    <span class="dbg">Medio día</span>
+    <div class="dtb"><h2 class="dtitle">Iquique naval e histórico</h2>
+    <div class="dsts"><div class="dst">🗺 ~6 km</div><div class="dst">⛰ 10 msnm</div><div class="dst">🕐 10:00–17:30</div></div></div>
+  </div>
+  <div class="rt">
+    <div class="rtseg"><span class="rtn">Hotel</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Museo Esmeralda</span><span class="rtkm">1,5 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Plaza Prat</span><span class="rtkm">1,5 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Hotel</span><span class="rtkm">2,5 km</span></div>
+    <span class="rttot">Total: 5,5 km</span>
+  </div>
+  <div class="mapw"><div id="m0" style="height:360px"></div></div>
+  <div class="pgrid">
+  <div class="pcard">
+    <div class="pimg" id="pi-esmeralda" style="height:200px;background:linear-gradient(145deg,#0D2744,#1B4F72,#0A1E34)">
+        <div class="pimg-ph">
+          <svg width="38" height="38" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" viewBox="0 0 38 38"><rect x="2" y="2" width="34" height="34" rx="4"/><circle cx="13" cy="13" r="4"/><path d="M2 26 L10 16 L18 22 L26 12 L36 26"/></svg>
+          <span style="font-size:.72rem;opacity:.7">Museo Corbeta Esmeralda</span>
+          <span style="font-size:.6rem;opacity:.45">Cargando imagen...</span>
+        </div>
+        <img data-wiki="es" data-title="Museo Corbeta Esmeralda" alt="Museo Corbeta Esmeralda" onload="this.classList.add('loaded')">
+        <span class="pnum">1</span>
+      </div>
+    <div class="pbody">
+      <div class="pname">Museo Corbeta Esmeralda</div>
+      <div class="bgs"><span class="b bg">⭐ Google 4.7 · 8.129 res.</span><span class="b bt">⭐ TripAdvisor 4.5</span><span class="b bh">🕐 10:00–17:00 mar–dom</span><span class="b bc">Cerrado lunes</span><span class="b bd">📍 Hotel: 1,5 km</span></div>
+      <p class="pdesc">Réplica a escala real (64 m) de la corbeta hundida el 21 mayo 1879. Tours guiados 45–50 min, grupos máx. 12 personas. 13 escenas museográficas. Audioguía en inglés disponible.</p>
+      <div class="pinfo"><div class="pcon">📞 <a href="tel:+56572248160">+56 57 224 8160</a></div><div class="pcon">🌐 <a href="https://www.museoesmeralda.cl" target="_blank">museoesmeralda.cl</a></div><div class="pcon">🎟 Adulto $4.500 · Extranjero $5.500 · &lt;6 años gratis</div></div>
+      <button class="ebtn" onclick="tog(this)">▼ Ver historia y notas</button>
+      <div class="extra">
+        <div class="elbl">Historia</div><div class="etxt">Inaugurado el 20 mayo 2011 por Minera Collahuasi. Reproduce la vida a bordo el 20 mayo 1879, víspera del combate donde Arturo Prat abordó el Huáscar. Primer museo naval de este tipo en el mundo.</div>
+        <div class="elbl">Notas operativas</div><div class="etxt">Reserva online entre semana en museoesmeralda.cl. Fines de semana: venta directa. Llegar 10 min antes del tour. No mochilas grandes.</div>
+        <div class="warn wi">ℹ️ A 5 min caminando desde el hotel.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pcard">
+    <div class="pimg" id="pi-baquedano" style="height:200px;background:linear-gradient(145deg,#3A2510,#7A5030,#2A1508)">
+        <div class="pimg-ph">
+          <svg width="38" height="38" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" viewBox="0 0 38 38"><rect x="2" y="2" width="34" height="34" rx="4"/><circle cx="13" cy="13" r="4"/><path d="M2 26 L10 16 L18 22 L26 12 L36 26"/></svg>
+          <span style="font-size:.72rem;opacity:.7">Paseo Baquedano · Iquique</span>
+          <span style="font-size:.6rem;opacity:.45">Cargando imagen...</span>
+        </div>
+        <img data-wiki="es" data-title="Iquique" alt="Paseo Baquedano · Iquique" onload="this.classList.add('loaded')">
+        <span class="pnum">2</span>
+      </div>
+    <div class="pbody">
+      <div class="pname">Casco histórico — Plaza Prat y Paseo Baquedano</div>
+      <div class="bgs"><span class="b bg">⭐ Google 4.5 · 11.526 res.</span><span class="b bt">⭐ TripAdvisor 4.0</span><span class="b bh">🕐 Acceso libre 24h</span><span class="b bf">Sin costo</span><span class="b bd">📍 Hotel: 3 km · Desde museo: 1,5 km</span></div>
+      <p class="pdesc">Torre del Reloj (1877), Teatro Municipal neoclásico (1889), Paseo Baquedano con casonas georgianas y tranvía histórico, Palacio Astoreca (1904), Casino Español mudéjar (1904).</p>
+      <div class="pinfo"><div class="pcon">📞 Casino Español: <a href="tel:+56572269601">+56 57 226 9601</a></div><div class="pcon">🌐 <a href="https://www.iquique.cl" target="_blank">iquique.cl</a></div><div class="pcon">🎟 Exteriores acceso libre · Casino Español lun–sáb 8:30–18:00</div></div>
+      <button class="ebtn" onclick="tog(this)">▼ Ver historia y notas</button>
+      <div class="extra">
+        <div class="elbl">Historia</div><div class="etxt">Epicentro del auge salitrero (1880–1920) y la Guerra del Pacífico. Arquitectos europeos importaron pino oregón de EE.UU., mármoles y vitrales italianos. La crisis del salitre en 1929 preservó el barrio intacto. Zona Típica desde 1997.</div>
+        <div class="elbl">Notas operativas</div><div class="etxt">Caminata de 1,5 km entre hitos. Poca sombra: sombrero obligatorio. Recorrer norte→sur.</div>
+        
+      </div>
+    </div>
+  </div>
+  </div>
+<div class="lb"><div class="lhd">🍴 Almuerzo — Medio día (Iquique centro ~12:30)</div>  <div class="lr"><div class="lc"><div class="lrn">El Tercer Ojito</div><div class="lrl">Patricio Lynch 1420</div></div><div class="lc">Pescados frescos y vegetariana. <strong>Reineta a la plancha</strong>, ensaladas.</div><div class="lc"><span class="b bg">⭐ 4.4</span></div></div>  <div class="lr"><div class="lc"><div class="lrn">Boulevard Baquedano</div><div class="lrl">Paseo Baquedano</div></div><div class="lc"><strong>Chupe de jaiba</strong>, <strong>caldillo de congrio</strong>.</div><div class="lc"><span class="b bg">⭐ 4.3</span></div></div>  <div class="lr"><div class="lc"><div class="lrn">El Viejo Wagon</div><div class="lrl">Thompson 85</div></div><div class="lc">Casona salitrera. <strong>Picante de mariscos</strong>, <strong>machas a la parmesana</strong>.</div><div class="lc"><span class="b bg">⭐ 4.5</span></div></div></div>
+</div></section>
+
+
+<section class="day d2" id="d2"><div class="di">
+  <div class="dhd">
+    <span class="dbg">Día 2 completo</span>
+    <div class="dtb"><h2 class="dtitle">Patrimonio UNESCO · Pampa · Geoglifos</h2>
+    <div class="dsts"><div class="dst">🗺 ~291 km</div><div class="dst">⛰ máx 1.300 m</div><div class="dst">🕐 10:00–19:30</div><div class="dst">⚠ No visitar lunes/domingo</div></div></div>
+  </div>
+  <div class="rt">
+    <div class="rtseg"><span class="rtn">Hotel</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Humberstone</span><span class="rtkm">47 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Santa Laura</span><span class="rtkm">3 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Tamarugal</span><span class="rtkm">28 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">La Tirana</span><span class="rtkm">18 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Matilla</span><span class="rtkm">30 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Pintados</span><span class="rtkm">75 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Hotel</span><span class="rtkm">90 km</span></div>
+    <span class="rttot">Total: ~291 km</span>
+  </div>
+  <div class="mapw"><div id="m2" style="height:360px"></div></div>
+  <div class="pgrid">
+  <div class="pcard">
+    <div class="pimg" id="pi-humberstone" style="height:200px;background:linear-gradient(145deg,#4A3518,#8A6030,#2A1E08)">
+        <div class="pimg-ph">
+          <svg width="38" height="38" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" viewBox="0 0 38 38"><rect x="2" y="2" width="34" height="34" rx="4"/><circle cx="13" cy="13" r="4"/><path d="M2 26 L10 16 L18 22 L26 12 L36 26"/></svg>
+          <span style="font-size:.72rem;opacity:.7">Salitrera Humberstone</span>
+          <span style="font-size:.6rem;opacity:.45">Cargando imagen...</span>
+        </div>
+        <img data-wiki="en" data-title="Humberstone and Santa Laura Saltpeter Works" alt="Salitrera Humberstone" onload="this.classList.add('loaded')">
+        <span class="pnum">3</span>
+      </div>
+    <div class="pbody">
+      <div class="pname">Humberstone y Santa Laura — Patrimonio UNESCO</div>
+      <div class="bgs"><span class="b bg">⭐ Google 4.8 · 970 res.</span><span class="b bt">⭐ TripAdvisor 4.5</span><span class="b bh">🕐 9:00–18:00 todos los días</span><span class="b ba">1.000 msnm</span><span class="b bd">📍 Hotel: 47 km</span></div>
+      <p class="pdesc">Dos oficinas salitreras perfectamente conservadas. Teatro, pulpería, piscina de fierro fundido inglesa, hornos de cachucho, trenes a vapor. El mejor sitio patrimonial industrial de Sudamérica.</p>
+      <div class="pinfo"><div class="pcon">📞 <a href="tel:+56572760626">+56 57 276 0626</a></div><div class="pcon">🌐 <a href="https://www.museodelsalitre.cl" target="_blank">museodelsalitre.cl</a></div><div class="pcon">🎟 Adulto $6.000 · Niño $3.000 · Incluye Santa Laura</div></div>
+      <button class="ebtn" onclick="tog(this)">▼ Ver historia y notas</button>
+      <div class="extra">
+        <div class="elbl">Historia</div><div class="etxt">Operaron desde 1872 hasta 1960. Declaradas UNESCO en 2005. Pueblo de hasta 3.700 hab. con cine, piscina y teatro. Abandonadas tras la crisis del salitre sintético.</div>
+        <div class="elbl">Notas operativas</div><div class="etxt">Sin reserva previa. Comprar en boletería. Dedicar mínimo 2h 30 min. Sin sombra: llevar sombrero y agua.</div>
+        <div class="warn wo">⭐ Mayor puntaje Google del itinerario. Imperdible absoluto.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pcard">
+    <div class="pimg" id="pi-santa_laura" style="height:200px;background:linear-gradient(145deg,#3A2818,#7A5228,#221508)">
+        <div class="pimg-ph">
+          <svg width="38" height="38" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" viewBox="0 0 38 38"><rect x="2" y="2" width="34" height="34" rx="4"/><circle cx="13" cy="13" r="4"/><path d="M2 26 L10 16 L18 22 L26 12 L36 26"/></svg>
+          <span style="font-size:.72rem;opacity:.7">Salitrera Santa Laura</span>
+          <span style="font-size:.6rem;opacity:.45">Cargando imagen...</span>
+        </div>
+        <img data-wiki="en" data-title="Humberstone and Santa Laura Saltpeter Works" alt="Salitrera Santa Laura" onload="this.classList.add('loaded')">
+        <span class="pnum">4</span>
+      </div>
+    <div class="pbody">
+      <div class="pname">Salitrera Santa Laura — UNESCO</div>
+      <div class="bgs"><span class="b bg">⭐ Google 4.7 · 1.060 res.</span><span class="b bh">🕐 9:00–18:00</span><span class="b ba">1.000 msnm</span><span class="b bd">📍 Desde Humberstone: 3 km</span></div>
+      <p class="pdesc">Maquinaria industrial del s. XIX expuesta al aire libre: chancadores, lixiviadores, hornos de cachucho. Destaca la enorme chimenea visible desde lejos.</p>
+      <div class="pinfo"><div class="pcon">📞 <a href="tel:+56572760626">+56 57 276 0626</a></div><div class="pcon">🎟 Incluida en la entrada de Humberstone</div></div>
+      <button class="ebtn" onclick="tog(this)">▼ Ver historia y notas</button>
+      <div class="extra">
+        <div class="elbl">Historia</div><div class="etxt">Fundada en 1872. Su área industrial (leaching shed y molienda) está mejor conservada que Humberstone. Declarada UNESCO en 2005.</div>
+        <div class="elbl">Notas operativas</div><div class="etxt">5 min en vehículo desde Humberstone. Asignar 45–60 min. Menos turismo que Humberstone.</div>
+        
+      </div>
+    </div>
+  </div>
+  <div class="pcard">
+    <div class="pimg" id="pi-tamarugal" style="height:200px;background:linear-gradient(145deg,#1A3A10,#3A6A18,#0A2008)">
+        <div class="pimg-ph">
+          <svg width="38" height="38" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" viewBox="0 0 38 38"><rect x="2" y="2" width="34" height="34" rx="4"/><circle cx="13" cy="13" r="4"/><path d="M2 26 L10 16 L18 22 L26 12 L36 26"/></svg>
+          <span style="font-size:.72rem;opacity:.7">Pampa del Tamarugal</span>
+          <span style="font-size:.6rem;opacity:.45">Cargando imagen...</span>
+        </div>
+        <img data-wiki="es" data-title="Pampa del Tamarugal" alt="Pampa del Tamarugal" onload="this.classList.add('loaded')">
+        <span class="pnum">5</span>
+      </div>
+    <div class="pbody">
+      <div class="pname">Reserva Nacional Pampa del Tamarugal</div>
+      <div class="bgs"><span class="b bg">⭐ Google 4.5 · 3.226 res.</span><span class="b bh">🕐 9:30–17:30 lun–sáb</span><span class="b bc">Cerrado domingos</span><span class="b bd">📍 Desde S.Laura: 28 km</span></div>
+      <p class="pdesc">100.000 ha de bosque de tamarugo, árbol endémico con raíces de 30 m. Centro CONAF didáctico, sendero 1 km, zorro culpeo y aves del desierto.</p>
+      <div class="pinfo"><div class="pcon">📞 <a href="tel:+56572751055">+56 57 275 1055</a></div><div class="pcon">🌐 <a href="https://www.conaf.cl/parques/reserva-nacional-pampa-del-tamarugal/" target="_blank">conaf.cl/…/tamarugal</a></div><div class="pcon">🎟 ~$2.000 adulto</div></div>
+      <button class="ebtn" onclick="tog(this)">▼ Ver historia y notas</button>
+      <div class="extra">
+        <div class="elbl">Historia</div><div class="etxt">Reserva creada en 1987 para proteger el tamarugo, casi extinto tras décadas de uso como combustible salitrero. Bajo el suelo se hallaron las momias de Pica-8 (~5.000 años).</div>
+        <div class="elbl">Notas operativas</div><div class="etxt">Parada de 45 min en ruta. Cerrado domingos — ajustar si el Día 2 cae domingo.</div>
+        
+      </div>
+    </div>
+  </div>
+  <div class="pcard">
+    <div class="pimg" id="pi-tirana" style="height:200px;background:linear-gradient(145deg,#3A1040,#6A2060,#200828)">
+        <div class="pimg-ph">
+          <svg width="38" height="38" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" viewBox="0 0 38 38"><rect x="2" y="2" width="34" height="34" rx="4"/><circle cx="13" cy="13" r="4"/><path d="M2 26 L10 16 L18 22 L26 12 L36 26"/></svg>
+          <span style="font-size:.72rem;opacity:.7">La Tirana</span>
+          <span style="font-size:.6rem;opacity:.45">Cargando imagen...</span>
+        </div>
+        <img data-wiki="es" data-title="La Tirana" alt="La Tirana" onload="this.classList.add('loaded')">
+        <span class="pnum">6</span>
+      </div>
+    <div class="pbody">
+      <div class="pname">La Tirana — Santuario Virgen del Carmen</div>
+      <div class="bgs"><span class="b bg">⭐ Google 5.0 · 10 res.</span><span class="b bt">⭐ TripAdvisor 4.0</span><span class="b bh">🕐 Mar–sáb 9:00–13:30/15:30–19:00</span><span class="b bc">Cerrado lunes</span><span class="b bd">📍 Desde Tamarugal: 18 km</span></div>
+      <p class="pdesc">Pueblo-santuario con iglesia de adobe, Museo del Salitre y cementerio histórico. La Fiesta de la Virgen del Carmen (12–18 julio) congrega 250.000 peregrinos.</p>
+      <div class="pinfo"><div class="pcon">📞 <a href="tel:+56987775742">+56 9 8777 5742</a></div><div class="pcon">🌐 <a href="https://www.santuariodelatirana.cl" target="_blank">santuariodelatirana.cl</a></div><div class="pcon">🎟 Acceso libre</div></div>
+      <button class="ebtn" onclick="tog(this)">▼ Ver historia y notas</button>
+      <div class="extra">
+        <div class="elbl">Historia</div><div class="etxt">Leyenda de Ñusta Huillac, "La Tirana del Tamarugal", princesa inca ejecutada en el s. XVI. La mayor celebración religiosa del norte de Chile.</div>
+        <div class="elbl">Notas operativas</div><div class="etxt">Parada de 30–45 min. El santuario cierra lunes. Puestos de comida y artesanías locales.</div>
+        
+      </div>
+    </div>
+  </div>
+  <div class="pcard">
+    <div class="pimg" id="pi-matilla" style="height:200px;background:linear-gradient(145deg,#4A3010,#8A5820,#2A1808)">
+        <div class="pimg-ph">
+          <svg width="38" height="38" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" viewBox="0 0 38 38"><rect x="2" y="2" width="34" height="34" rx="4"/><circle cx="13" cy="13" r="4"/><path d="M2 26 L10 16 L18 22 L26 12 L36 26"/></svg>
+          <span style="font-size:.72rem;opacity:.7">Lagar de Matilla</span>
+          <span style="font-size:.6rem;opacity:.45">Cargando imagen...</span>
+        </div>
+        <img data-wiki="es" data-title="Matilla (Chile)" alt="Lagar de Matilla" onload="this.classList.add('loaded')">
+        <span class="pnum">7</span>
+      </div>
+    <div class="pbody">
+      <div class="pname">Matilla — Lagar colonial e Iglesia San Antonio</div>
+      <div class="bgs"><span class="b bg">⭐ Google 4.6 · 841 res.</span><span class="b bf">Acceso libre</span><span class="b bd">📍 Desde La Tirana: 30 km · Hotel: 105 km</span></div>
+      <p class="pdesc">Pueblo precolombino con Lagar de Matilla (prensa colonial s. XVIII, Monumento Nacional) e Iglesia San Antonio (1887, adobe blanqueado). Produce orégano, alfalfa y limones.</p>
+      <div class="pinfo"><div class="pcon">📞 Municipio Pica: +56 57 274 1000</div><div class="pcon">🌐 <a href="https://www.visitatarapaca.cl/matilla" target="_blank">visitatarapaca.cl/matilla</a></div><div class="pcon">⏱ Almuerzo tardío aquí ~15:30</div></div>
+      <button class="ebtn" onclick="tog(this)">▼ Ver historia y notas</button>
+      <div class="extra">
+        <div class="elbl">Historia</div><div class="etxt">Fundado en 1760 como anexo agrícola de Pica. Producía vinos y aguardientes para las minas de Huantajaya. El lagar fue declarado Monumento Nacional en 1977.</div>
+        <div class="elbl">Notas operativas</div><div class="etxt">1h de visita. Calor extremo al mediodía. Manuel del municipio da tours gratuitos.</div>
+        
+      </div>
+    </div>
+  </div>
+  <div class="pcard">
+    <div class="pimg" id="pi-pintados" style="height:200px;background:linear-gradient(145deg,#3A3018,#6A5828,#201808)">
+        <div class="pimg-ph">
+          <svg width="38" height="38" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" viewBox="0 0 38 38"><rect x="2" y="2" width="34" height="34" rx="4"/><circle cx="13" cy="13" r="4"/><path d="M2 26 L10 16 L18 22 L26 12 L36 26"/></svg>
+          <span style="font-size:.72rem;opacity:.7">Geoglifos de Pintados</span>
+          <span style="font-size:.6rem;opacity:.45">Cargando imagen...</span>
+        </div>
+        <img data-wiki="en" data-title="Atacama Giant" alt="Geoglifos de Pintados" onload="this.classList.add('loaded')">
+        <span class="pnum">8</span>
+      </div>
+    <div class="pbody">
+      <div class="pname">Geoglifos de Pintados</div>
+      <div class="bgs"><span class="b bg">⭐ Google 4.7 · 415 res.</span><span class="b bt">⭐ TripAdvisor 4.5</span><span class="b bh">🕐 9:30–17:00 mar–dom (última entrada 16:00)</span><span class="b bc">Cerrado lunes</span><span class="b bd">📍 Desde Matilla: 75 km</span></div>
+      <p class="pdesc">Más de 400 figuras grabadas en los cerros: humanos, llamas, geometrías (500–1.450 d.C.). Mayor concentración de geoglifos del mundo. Candidato Patrimonio UNESCO.</p>
+      <div class="pinfo"><div class="pcon">📞 <a href="tel:+56985953756">+56 9 8595 3756</a></div><div class="pcon">🌐 <a href="https://www.conaf.cl" target="_blank">conaf.cl</a></div><div class="pcon">🎟 ~$3.000–8.500 adulto</div></div>
+      <button class="ebtn" onclick="tog(this)">▼ Ver historia y notas</button>
+      <div class="extra">
+        <div class="elbl">Historia</div><div class="etxt">Construidos por caravanas aymaras entre 500–1.450 d.C. para orientarse cruzando el desierto entre altiplano y costa. Candidato UNESCO desde 2019.</div>
+        <div class="elbl">Notas operativas</div><div class="etxt">Última entrada 16:00 — CRÍTICO. Plan: salir de Matilla ~14:30. Binoculares recomendados.</div>
+        <div class="warn wd">⚠️ Si Matilla se extiende, prioriza llegar a Pintados antes de las 16:00.</div>
+      </div>
+    </div>
+  </div>
+  </div>
+<div class="lb"><div class="lhd">🍴 Almuerzo — Día 2 (Matilla ~15:30)</div>  <div class="lr"><div class="lc"><div class="lrn">Rest. Doña Dora</div><div class="lrl">Matilla · principal</div></div><div class="lc"><strong>Chancho a la piedra</strong>, picante de cabrito, tortillas de orégano. Tel: +56 57 274 1000.</div><div class="lc"><span class="b bg">⭐ 4.5</span></div></div>  <div class="lr"><div class="lc"><div class="lrn">El Pomelo</div><div class="lrl">Pica · +15 min</div></div><div class="lc"><strong>Chancho a la piedra</strong>, helados mango/guayaba. Tel: +56 57 274 1044.</div><div class="lc"><span class="b bg">⭐ 4.5</span></div></div>  <div class="lr"><div class="lc"><div class="lrn">El Rancho</div><div class="lrl">Pozo Almonte · backup</div></div><div class="lc"><strong>Cazuela de cordero pampino</strong>, charqui de llamo.</div><div class="lc"><span class="b bg">⭐ 4.4</span></div></div></div>
+</div></section>
+
+
+<section class="day d3" id="d3"><div class="di">
+  <div class="dhd">
+    <span class="dbg">Día 3 completo</span>
+    <div class="dtb"><h2 class="dtitle">Parque Nacional Salar de Huasco</h2>
+    <div class="dsts"><div class="dst">🗺 ~350 km</div><div class="dst">⛰ máx 3.800 msnm ⚠</div><div class="dst">🕐 10:00–21:00</div><div class="dst">🦩 3 especies de flamencos</div></div></div>
+  </div>
+  <div class="rt">
+    <div class="rtseg"><span class="rtn">Hotel</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Pozo Almonte</span><span class="rtkm">75 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Pica (almuerzo + bencina)</span><span class="rtkm">39 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Salar de Huasco (Ruta A-651)</span><span class="rtkm">61 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Hotel</span><span class="rtkm">175 km</span></div>
+    <span class="rttot">Total: ~350 km</span>
+  </div>
+  <div class="mapw"><div id="m3" style="height:360px"></div></div>
+  <div class="pgrid one">
+  <div class="pcard">
+    <div class="pimg" id="pi-huasco" style="height:280px;background:linear-gradient(145deg,#102A48,#1A5A88,#081828)">
+        <div class="pimg-ph">
+          <svg width="38" height="38" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" viewBox="0 0 38 38"><rect x="2" y="2" width="34" height="34" rx="4"/><circle cx="13" cy="13" r="4"/><path d="M2 26 L10 16 L18 22 L26 12 L36 26"/></svg>
+          <span style="font-size:.72rem;opacity:.7">Salar de Huasco · Flamencos</span>
+          <span style="font-size:.6rem;opacity:.45">Cargando imagen...</span>
+        </div>
+        <img data-wiki="es" data-title="Parque nacional Salar del Huasco" alt="Salar de Huasco · Flamencos" onload="this.classList.add('loaded')">
+        <span class="pnum">9</span>
+      </div>
+    <div class="pbody">
+      <div class="pname">Parque Nacional Salar de Huasco — Sitio Ramsar</div>
+      <div class="bgs"><span class="b bg">⭐ Google 4.9 · 72 res.</span><span class="b bt">⭐ TripAdvisor 4.5</span><span class="b bh">🕐 Sin horario · acceso libre</span><span class="b bah">⚠ 3.800 msnm</span><span class="b bd">📍 Desde Pica: 61 km · Hotel: 175 km</span><span class="b bf">Sin cobro de entrada</span></div>
+      <p class="pdesc">Salar altoandino de 6.000 ha. Hábitat de las <strong>3 especies de flamencos</strong> (chileno, andino y de James), vicuñas, suris y vizcachas. Lagunas con reflejo total del cielo. Sin servicios ni señal celular.</p>
+      <div class="pinfo"><div class="pcon">📞 CONAF Iquique: <a href="tel:+56572256251">+56 57 225 6251</a></div><div class="pcon">🌐 <a href="https://www.visitatarapaca.cl/parque-nacional-salar-de-huasco" target="_blank">visitatarapaca.cl/salar-huasco</a></div><div class="pcon">🕐 La luz de tarde (16:00–17:30) = mejores reflejos y flamencos activos</div></div>
+      <button class="ebtn" onclick="tog(this)">▼ Ver historia y notas</button>
+      <div class="extra">
+        <div class="elbl">Historia</div><div class="etxt">Declarado Sitio Ramsar en 1996 y Parque Nacional en 2010 (110.962 ha). Territorio ancestral aymara de la comunidad de Collacagua. Uno de los últimos salares sin intervención humana en Tarapacá.</div>
+        <div class="elbl">Notas operativas</div><div class="etxt">Llevar 3 lts agua/persona, almuerzo picnic, ropa cálida y cortaviento. Cargar bencina en Pica. Descarga mapas offline antes de salir.</div>
+        <div class="warn wd">⚠️ Soroche (3.800 msnm): hidrátate desde el Día 1. Hojas de coca en Pica. Evita alcohol la noche del Día 2. Náuseas fuertes = desciende inmediatamente.</div>
+      </div>
+    </div>
+  </div>
+  </div>
+<div class="lb"><div class="lhd">🍴 Almuerzo — Día 3 (Pica ~11:30, antes de subir al salar)</div>  <div class="lr"><div class="lc"><div class="lrn">El Pomelo</div><div class="lrl">Pica · Tel: +56 57 274 1044</div></div><div class="lc"><strong>Chancho a la piedra</strong>, cabrito, helados mango/guayaba. Compra empanadas para el salar.</div><div class="lc"><span class="b bg">⭐ 4.5</span></div></div>  <div class="lr"><div class="lc"><div class="lrn">Refresquería La Cocha</div><div class="lrl">Pica · opción rápida</div></div><div class="lc">Jugos naturales de mango/guayaba, sándwich. Si hay apuro.</div><div class="lc"><span class="b bg">⭐ 4.4</span></div></div>  <div class="lr"><div class="lc"><div class="lrn">Picnic en el salar</div><div class="lrl">Comprar antes en Pica</div></div><div class="lc">Empanadas + frutos secos + mate de coca en termo.</div><div class="lc"><span class="b bg">Recomendado</span></div></div></div>
+</div></section>
+
+
+<section class="day d4" id="d4"><div class="di">
+  <div class="dhd">
+    <span class="dbg">Día 4 completo</span>
+    <div class="dtb"><h2 class="dtitle">El Gigante · Tarapacá colonial · Camiña</h2>
+    <div class="dsts"><div class="dst">🗺 ~395 km</div><div class="dst">⛰ máx 2.400 m</div><div class="dst">🕐 10:00–20:30</div><div class="dst">⛽ Cargar en Huara km 85</div></div></div>
+  </div>
+  <div class="rt">
+    <div class="rtseg"><span class="rtn">Hotel</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Huara</span><span class="rtkm">85 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Gigante</span><span class="rtkm">13 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">San Lorenzo</span><span class="rtkm">17 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Camiña</span><span class="rtkm">100 km</span></div><span class="rtar">→</span>
+    <div class="rtseg"><span class="rtn">Hotel</span><span class="rtkm">180 km</span></div>
+    <span class="rttot">Total: ~395 km</span>
+  </div>
+  <div class="mapw"><div id="m4" style="height:360px"></div></div>
+  <div class="pgrid">
+  <div class="pcard">
+    <div class="pimg" id="pi-gigante" style="height:200px;background:linear-gradient(145deg,#4A3018,#8A5830,#2A1808)">
+        <div class="pimg-ph">
+          <svg width="38" height="38" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" viewBox="0 0 38 38"><rect x="2" y="2" width="34" height="34" rx="4"/><circle cx="13" cy="13" r="4"/><path d="M2 26 L10 16 L18 22 L26 12 L36 26"/></svg>
+          <span style="font-size:.72rem;opacity:.7">Gigante de Atacama</span>
+          <span style="font-size:.6rem;opacity:.45">Cargando imagen...</span>
+        </div>
+        <img data-wiki="en" data-title="Atacama Giant" alt="Gigante de Atacama" onload="this.classList.add('loaded')">
+        <span class="pnum">10</span>
+      </div>
+    <div class="pbody">
+      <div class="pname">Gigante de Atacama — Cerro Unita (86 m)</div>
+      <div class="bgs"><span class="b bg">⭐ Google 4.5 · 1.704 res.</span><span class="b bt">⭐ TripAdvisor 4.0</span><span class="b bh">🕐 Acceso libre 24h</span><span class="b bf">Sin costo</span><span class="b bd">📍 Desde Huara: 13 km · Hotel: 98 km</span></div>
+      <p class="pdesc">El geoglifo antropomorfo más grande del mundo: 86 metros de altura (más que la Estatua de la Libertad). Calendario astronómico aymara alineado con solsticios. Monumento Nacional 1969.</p>
+      <div class="pinfo"><div class="pcon">🌐 <a href="https://www.visitatarapaca.cl" target="_blank">visitatarapaca.cl</a></div><div class="pcon">⚠️ Últimos 14 km de ripio — 4x4 ideal. Sin sombra ni servicios.</div></div>
+      <button class="ebtn" onclick="tog(this)">▼ Ver historia y notas</button>
+      <div class="extra">
+        <div class="elbl">Historia</div><div class="etxt">Construido entre 1.000–1.400 d.C. por culturas tarapaqueñas tardías. La zona registra 30–40 remolinos de polvo/km²/día, asociados con espíritus andinos.</div>
+        <div class="elbl">Notas operativas</div><div class="etxt">Parada de 30 min. La figura queda en la ladera oeste, visible desde el panel informativo. Binoculares recomendados.</div>
+        
+      </div>
+    </div>
+  </div>
+  <div class="pcard">
+    <div class="pimg" id="pi-sanlorenzo" style="height:200px;background:linear-gradient(145deg,#3A2E1A,#6A5430,#221A08)">
+        <div class="pimg-ph">
+          <svg width="38" height="38" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" viewBox="0 0 38 38"><rect x="2" y="2" width="34" height="34" rx="4"/><circle cx="13" cy="13" r="4"/><path d="M2 26 L10 16 L18 22 L26 12 L36 26"/></svg>
+          <span style="font-size:.72rem;opacity:.7">Iglesia San Lorenzo</span>
+          <span style="font-size:.6rem;opacity:.45">Cargando imagen...</span>
+        </div>
+        <img data-wiki="es" data-title="San Lorenzo de Tarapacá" alt="Iglesia San Lorenzo" onload="this.classList.add('loaded')">
+        <span class="pnum">11</span>
+      </div>
+    <div class="pbody">
+      <div class="pname">Iglesia San Lorenzo de Tarapacá</div>
+      <div class="bgs"><span class="b bg">⭐ Google 4.8 · 14 res.</span><span class="b bh">🕐 Mié–dom 10:00–13:00 y 15:00–17:00</span><span class="b bc">Cerrada lun–mar</span><span class="b bf">Acceso libre</span><span class="b bd">📍 Desde Gigante: 17 km · Hotel: 80 km</span></div>
+      <p class="pdesc">Pueblo colonial fundado en 1556, primera capital provincial española del norte chileno. Iglesia del s. XVII, Monumento Nacional. La cúpula caída del campanario permanece donde quedó como memorial sísmico.</p>
+      <div class="pinfo"><div class="pcon">🌐 <a href="https://www.visitatarapaca.cl/tarapaca" target="_blank">visitatarapaca.cl/tarapaca</a></div><div class="pcon">⚠️ ~50 hab. permanentes. Sin restaurantes formales.</div></div>
+      <button class="ebtn" onclick="tog(this)">▼ Ver historia y notas</button>
+      <div class="extra">
+        <div class="elbl">Historia</div><div class="etxt">Sitio del Combate de Tarapacá (27 nov. 1879). Iglesia reconstruida tras terremotos de 1868 y 2005. Fiesta patronal 10 agosto con bailes religiosos andinos.</div>
+        <div class="elbl">Notas operativas</div><div class="etxt">Parada de 45 min. Llevar agua. Continúa 100 km a Camiña.</div>
+        <div class="warn wi">ℹ️ Si cae lunes o martes, solo el exterior de la iglesia es accesible.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pcard">
+    <div class="pimg" id="pi-camina" style="height:200px;background:linear-gradient(145deg,#183018,#305830,#0A1E0A)">
+        <div class="pimg-ph">
+          <svg width="38" height="38" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" viewBox="0 0 38 38"><rect x="2" y="2" width="34" height="34" rx="4"/><circle cx="13" cy="13" r="4"/><path d="M2 26 L10 16 L18 22 L26 12 L36 26"/></svg>
+          <span style="font-size:.72rem;opacity:.7">Quebrada de Camiña</span>
+          <span style="font-size:.6rem;opacity:.45">Cargando imagen...</span>
+        </div>
+        <img data-wiki="es" data-title="Camiña" alt="Quebrada de Camiña" onload="this.classList.add('loaded')">
+        <span class="pnum">12</span>
+      </div>
+    <div class="pbody">
+      <div class="pname">Camiña — Oasis en quebrada profunda</div>
+      <div class="bgs"><span class="b bg">⭐ Google 4.3</span><span class="b bh">🕐 Pueblo vivo · acceso libre</span><span class="b ba">2.400 msnm</span><span class="b bd">📍 Desde S.Lorenzo: 100 km · Hotel: 180 km</span></div>
+      <p class="pdesc">Pueblo aymara en quebrada de 800 m de profundidad. Terrazas precolombinas en producción (alfalfa, ajo, orégano). Iglesia Santa Catalina (1620). Bajada en zigzag espectacular.</p>
+      <div class="pinfo"><div class="pcon">📞 Municipio: <a href="tel:+56572752225">+56 57 275 2225</a></div><div class="pcon">🌐 <a href="https://www.visitatarapaca.cl/camina" target="_blank">visitatarapaca.cl/camina</a></div><div class="pcon">⛽ Sin gasolinera — cargar lleno en Huara</div></div>
+      <button class="ebtn" onclick="tog(this)">▼ Ver historia y notas</button>
+      <div class="extra">
+        <div class="elbl">Historia</div><div class="etxt">Habitado desde tiempos preincaicos como intercambio altiplano-costa. Resistió la colonización española preservando lengua y tradiciones aymaras.</div>
+        <div class="elbl">Notas operativas</div><div class="etxt">Bajada exige 4x4. Señal celular intermitente. Almuerzo aquí ~14:45. Salir antes de las 17:00.</div>
+        <div class="warn wd">⛽ Sin gasolinera en Camiña. Cargar lleno en Huara (Ruta 5, km 85) antes de desviarte.</div>
+      </div>
+    </div>
+  </div>
+  </div>
+<div class="lb"><div class="lhd">🍴 Almuerzo — Día 4 (Camiña ~14:45 · llamar con anticipación)</div>  <div class="lr"><div class="lc"><div class="lrn">Restaurant El Picaflor</div><div class="lrl">Camiña · única opción formal</div></div><div class="lc"><strong>Picante de cabrito</strong>, <strong>pan al rescoldo</strong>, tortillas de orégano. Avisar: +56 57 275 2225.</div><div class="lc"><span class="b bg">Llamar previo</span></div></div>  <div class="lr"><div class="lc"><div class="lrn">Comedor Doña Hilda</div><div class="lrl">Camiña · familiar</div></div><div class="lc"><strong>Cordero al jugo</strong>, charqui guisado. Preguntar localmente.</div><div class="lc"><span class="b bg">Consultar</span></div></div>  <div class="lr"><div class="lc"><div class="lrn">Restaurant Bonanza</div><div class="lrl">Huara km 85 · backup</div></div><div class="lc">Parrilla pampina. Si no logras reservar en Camiña.</div><div class="lc"><span class="b bg">⭐ 4.0</span></div></div></div>
+</div></section>
+
+
+<section id="gastro"><div class="gi">
+  <h2 class="gt">Cenas en Iquique</h2>
+  <p class="gs">Alternativas para todas las noches al regresar al hotel</p>
+  <div class="dg">
+    <div class="dc"><div class="dcn">La Mulata</div><div class="dca">Av. Arturo Prat 902 · Cavancha</div><div class="dcd">Fusión peruana-chilena de autor. <strong>Pulpo grillado con quinoa</strong>, <strong>brasa marina</strong>, ceviche nikkei. El mejor de Iquique. <em>Reserva obligatoria.</em></div><div class="dcf"><div class="dcr">⭐ 4.3 · 2.284 res.</div><div class="dcp">📞 <a href="tel:+56572473727" style="color:rgba(255,255,255,.42)">+56 57 247 3727</a></div></div></div>
+    <div class="dc"><div class="dcn">Rayú</div><div class="dca">Filomena Valenzuela 125</div><div class="dcd">Nikkei iquiqueño. <strong>Tiradito de atún</strong>, <strong>ceviche a las brasas</strong>. Pisco sour preparado frente a ti. <em>Reserva recomendada.</em></div><div class="dcf"><div class="dcr">⭐ 4.6 · 814 res.</div><div class="dcp">📞 <a href="tel:+56572435441" style="color:rgba(255,255,255,.42)">+56 57 243 5441</a></div></div></div>
+    <div class="dc"><div class="dcn">Casino Español</div><div class="dca">Plaza Arturo Prat 584 · 1904</div><div class="dcd">Cocina española en Monumento Histórico Nacional. <strong>Paella tarapaqueña</strong>, sangría. Cierra 18:00.</div><div class="dcf"><div class="dcr">⭐ 4.5 · 554 res.</div><div class="dcp">📞 <a href="tel:+56572269601" style="color:rgba(255,255,255,.42)">+56 57 226 9601</a></div></div></div>
+    <div class="dc"><div class="dcn">El Tercer Ojito</div><div class="dca">Patricio Lynch 1420</div><div class="dcd">Ideal Día 3 (tras la altura). Cocina liviana: <strong>reineta al horno</strong>, sopas. Sin reserva.</div><div class="dcf"><div class="dcr">⭐ 4.4</div><div class="dcp" style="opacity:.4">Sin reserva</div></div></div>
+    <div class="dc"><div class="dcn">Don Camarón</div><div class="dca">Av. Cavancha frente al mar</div><div class="dcd">Mariscos frescos. <strong>Camarones al pil-pil</strong>, <strong>chupe de jaiba</strong>. Vista al mar. Sin reserva.</div><div class="dcf"><div class="dcr">⭐ 4.2</div><div class="dcp" style="opacity:.4">Sin reserva</div></div></div>
+  </div>
+</div></section>
+
+<section id="tips"><div class="tinner">
+  <h2 class="ttl">Consejos prácticos</h2>
+  <div class="tg">
+    <div class="tc td"><div class="tt2">🔒 Cierres críticos</div><div class="tb">Museo Esmeralda: <span class="tagc">cerrado lunes</span><br>Pintados: <span class="tagc">cerrado lunes</span><br>Pampa Tamarugal: <span class="tagc">cerrado domingos</span><br>San Lorenzo: <span class="tagc">cerrada lun–mar</span><br>La Tirana: <span class="tagc">cerrado lunes</span><br>→ <strong>Evita que el Día 2 sea lunes o domingo.</strong></div></div>
+    <div class="tc td"><div class="tt2">⛽ Combustible — crítico</div><div class="tb">Carga lleno en Iquique cada día.<br>Día 2: estación en <strong>Pozo Almonte</strong>.<br>Día 3: carga adicional en <strong>Pica</strong>.<br><strong>Día 4: carga en Huara km 85.</strong><br>Sin gasolinera en Camiña.</div></div>
+    <div class="tc td"><div class="tt2">⛰ Soroche — Día 3 (3.800 m)</div><div class="tb">Hidrátate desde Día 1. <strong>Hojas de coca</strong> en Pica. Evita alcohol noche del Día 2. No corras. Sube despacio. Náuseas fuertes = <strong>desciende ya.</strong></div></div>
+    <div class="tc ti"><div class="tt2">📞 Reservas previas</div><div class="tb"><strong>Museo Esmeralda:</strong> museoesmeralda.cl<br><strong>La Mulata:</strong> +56 57 247 3727<br><strong>Rayú:</strong> +56 57 243 5441<br><strong>El Picaflor Camiña:</strong> +56 57 275 2225<br><strong>Hilton:</strong> +56 57 246 5200</div></div>
+    <div class="tc to"><div class="tt2">🎒 Mochila diaria</div><div class="tb">Agua: <strong>3 lts/persona</strong> (Días 3 y 4).<br>Protector solar SPF 50+ y <strong>sombrero</strong>.<br>Lentes UV · Chaqueta cortaviento.<br>Papel higiénico · Snacks · Mate de coca.</div></div>
+    <div class="tc tn"><div class="tt2">📡 Conectividad</div><div class="tb">Sin señal: Salar de Huasco, Camiña, Gigante.<br><strong>Mapas offline</strong> (Google Maps / Maps.me).<br>Carabineros: 133 · Bomberos: 132<br>CONAF Iquique: +56 57 225 6251</div></div>
+    <div class="tc to"><div class="tt2">📅 Mejor temporada</div><div class="tb"><span class="tago">Ideal:</span> Abril–junio y sep–nov.<br>Evitar ene–mar (tormentas altiplánicas).<br>Evitar jun–jul (noches bajo -10°C).<br><strong>16 julio:</strong> Fiesta de La Tirana.</div></div>
+    <div class="tc tn"><div class="tt2">🚙 Vehículo</div><div class="tb">Días 1–2: cualquier auto.<br><strong>Días 3–4: SUV o 4x4 obligatorio.</strong><br>Arriendo 4x4: ~$55.000–75.000/día.<br>Día 4 largo: considera contratar chofer guía.</div></div>
+  </div>
+</div></section>
+
+<footer>
+  <p><strong>Norte Grande · Iquique &amp; Altiplano</strong> — Guía de viaje · Generada con Claude (Anthropic)</p>
+  <p style="margin-top:.28rem">Base: Hilton Garden Inn Iquique · Tel: +56 57 246 5200 · Av. Arturo Prat 1660</p>
+  <p style="margin-top:.28rem;font-size:.62rem;opacity:.7">Imágenes obtenidas dinámicamente desde Wikipedia API (CC-BY-SA). Mapas: OpenStreetMap contributors.</p>
+</footer>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ── Wikipedia image loader ──────────────────────────────────────────────────
+async function loadWikiImg(img) {
+  var wiki = img.dataset.wiki || 'es';
+  var title = img.dataset.title;
+  if (!title) return;
+  var base = wiki === 'en' ? 'https://en.wikipedia.org' : 'https://es.wikipedia.org';
+  var url = base + '/w/api.php?action=query&titles=' + encodeURIComponent(title)
+    + '&prop=pageimages&pithumbsize=800&format=json&origin=*';
+  try {
+    var r = await fetch(url);
+    var d = await r.json();
+    var pages = d.query.pages;
+    var page = Object.values(pages)[0];
+    if (page && page.thumbnail && page.thumbnail.source) {
+      img.src = page.thumbnail.source;
+    }
+  } catch(e) { /* fallback to gradient bg */ }
+}
+
+// Load all images, stagger to avoid rate limiting
+document.addEventListener('DOMContentLoaded', function() {
+  var imgs = document.querySelectorAll('.pimg img[data-title]');
+  imgs.forEach(function(img, i) {
+    setTimeout(function() { loadWikiImg(img); }, i * 180);
+  });
+  // Load hero background from Salar de Huasco article
+  setTimeout(function() {
+    fetch('https://es.wikipedia.org/w/api.php?action=query&titles=Parque%20nacional%20Salar%20del%20Huasco&prop=pageimages&pithumbsize=1200&format=json&origin=*')
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var p = Object.values(d.query.pages)[0];
+        if (p && p.thumbnail) {
+          document.getElementById('hero-bg').style.backgroundImage = 'url(' + p.thumbnail.source + ')';
+        }
+      }).catch(function(){});
+  }, 2000);
+});
+
+// ── Navigation active state ─────────────────────────────────────────────────
+function tog(btn) {
+  var ex = btn.nextElementSibling;
+  ex.classList.toggle('on');
+  btn.textContent = ex.classList.contains('on') ? '▲ Ocultar' : '▼ Ver historia y notas';
+}
+var sections = document.querySelectorAll('section[id]');
+var navAs = document.querySelectorAll('.nlink');
+new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) {
+    if (e.isIntersecting) {
+      navAs.forEach(function(l) { l.classList.remove('act'); });
+      var m = document.querySelector('.nlink[href="#' + e.target.id + '"]');
+      if (m) m.classList.add('act');
+    }
+  });
+}, {threshold: .15, rootMargin: '-80px 0px -55% 0px'}).observe;
+sections.forEach(function(s){ 
+  new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        navAs.forEach(function(l){l.classList.remove('act')});
+        var m=document.querySelector('.nlink[href="#'+e.target.id+'"]');
+        if(m)m.classList.add('act');
+      }
+    });
+  },{threshold:.15,rootMargin:'-80px 0px -55% 0px'}).observe(s);
+});
+
+// ── Leaflet maps ────────────────────────────────────────────────────────────
+var T='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+var A='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+function mk(n,c){return L.divIcon({className:'',html:'<div style="width:28px;height:28px;background:'+c+';border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)">'+n+'</div>',iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-16]});}
+function rt(m,c,col){L.polyline(c,{color:col,weight:3,opacity:.65,dashArray:'6,4'}).addTo(m);}
+
+var m0=L.map('m0',{scrollWheelZoom:false}).setView([-20.212,-70.152],14);
+L.tileLayer(T,{attribution:A}).addTo(m0);
+var c0=[[-20.237077,-70.1468136],[-20.2093046,-70.151505],[-20.2141137,-70.1524016]];
+L.marker(c0[0],{icon:mk('H','#1A7A5E')}).addTo(m0).bindPopup('<b>Hilton Garden Inn</b><br>Base del viaje · +56 57 246 5200');
+L.marker(c0[1],{icon:mk('1','#1A7A5E')}).addTo(m0).bindPopup('<b>Museo Corbeta Esmeralda</b><br>⭐ 4.7 · +56 57 224 8160');
+L.marker(c0[2],{icon:mk('2','#1A7A5E')}).addTo(m0).bindPopup('<b>Plaza Prat · Casco Histórico</b><br>⭐ 4.5 · Acceso libre');
+rt(m0,c0,'#1A7A5E');
+
+var m2=L.map('m2',{scrollWheelZoom:false}).setView([-20.42,-69.72],10);
+L.tileLayer(T,{attribution:A}).addTo(m2);
+var c2=[[-20.237077,-70.1468136],[-20.2086224,-69.795692],[-20.2116832,-69.8124719],[-20.4705633,-69.6736559],[-20.3365917,-69.656275],[-20.5136061,-69.3621622],[-20.623876,-69.663325]];
+var n2=['H','3','4','5','6','7','8'],p2=['Hilton Garden Inn','Humberstone & Santa Laura UNESCO','Salitrera Santa Laura','Reserva Pampa del Tamarugal','La Tirana — Santuario','Matilla — Lagar colonial','Geoglifos de Pintados'],i2=['Base · +56 57 246 5200','⭐ 4.8 · museodelsalitre.cl · +56 57 276 0626','⭐ 4.7 · Incluida en entrada Humberstone','⭐ 4.5 · conaf.cl · +56 57 275 1055','⭐ 5.0 · +56 9 8777 5742','⭐ 4.6 · Almuerzo aquí ~15:30','⭐ 4.7 · Última entrada 16:00 · +56 9 8595 3756'];
+for(var i=0;i<c2.length;i++){L.marker(c2[i],{icon:mk(n2[i],'#A0820A')}).addTo(m2).bindPopup('<b>'+p2[i]+'</b><br>'+i2[i]);}
+rt(m2,c2,'#A0820A');
+
+var m3=L.map('m3',{scrollWheelZoom:false}).setView([-20.38,-69.1],9);
+L.tileLayer(T,{attribution:A}).addTo(m3);
+L.marker([-20.237077,-70.1468136],{icon:mk('H','#1B4F72')}).addTo(m3).bindPopup('<b>Hilton Garden Inn</b>');
+L.marker([-20.4855236,-69.3170457],{icon:mk('P','#1B4F72')}).addTo(m3).bindPopup('<b>Pica — almuerzo + bencina</b><br>El Pomelo: +56 57 274 1044');
+L.marker([-20.305,-68.8497222],{icon:mk('9','#1B4F72')}).addTo(m3).bindPopup('<b>PN Salar de Huasco</b><br>⭐ 4.9 · 3.800 msnm · Sitio Ramsar<br>CONAF: +56 57 225 6251');
+rt(m3,[[-20.237077,-70.1468136],[-20.4855236,-69.3170457],[-20.305,-68.8497222]],'#1B4F72');
+
+var m4=L.map('m4',{scrollWheelZoom:false}).setView([-19.7,-69.6],9);
+L.tileLayer(T,{attribution:A}).addTo(m4);
+var c4=[[-20.237077,-70.1468136],[-19.9493469,-69.6344131],[-19.9237802,-69.5110785],[-19.3139486,-69.4254603]];
+var n4=['H','10','11','12'],p4=['Hilton Garden Inn','Gigante de Atacama (86m)','Iglesia San Lorenzo de Tarapacá','Camiña — Oasis quebrada 800m'],i4=['Base del viaje','⭐ 4.5 · Libre · 1.100 msnm','⭐ 4.8 · Mié–dom 10:00–17:00','⭐ 4.3 · +56 57 275 2225 · 2.400 msnm'];
+for(var i=0;i<c4.length;i++){L.marker(c4[i],{icon:mk(n4[i],'#8B2010')}).addTo(m4).bindPopup('<b>'+p4[i]+'</b><br>'+i4[i]);}
+rt(m4,c4,'#8B2010');
+
+setTimeout(function(){[m0,m2,m3,m4].forEach(function(m){m.invalidateSize();});},500);
+</script>
+</body>
+</html>
